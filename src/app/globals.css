@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ivory: #f9f5ec;
+  --color-cream: #f5ead8;
+  --color-gold: #c6a45c;
+  --color-gold-dark: #98763d;
+  /* Dark gold, deepened until it is comfortable to read at any size. */
+  --color-bronze: #7d5f2f;
+  --color-ink: #33291f;
+  --color-taupe: #817363;
+
+  /* Khmer glyphs fall through to the Khmer face in each stack. */
+  --font-display: var(--font-cormorant), var(--font-khmer), Georgia, serif;
+  --font-body: var(--font-lato), var(--font-khmer), system-ui, sans-serif;
+  --font-caps: var(--font-cinzel), var(--font-khmer), Georgia, serif;
+  --font-script: var(--font-vibes), var(--font-moul), cursive;
+
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-paper: 0 1px 2px rgb(51 41 31 / 0.06), 0 18px 50px -18px rgb(51 41 31 / 0.25);
+
+  --animate-petal: petal var(--fall) linear var(--wait) infinite backwards;
+  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  button, summary { cursor: pointer; }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-dark);
+    outline-offset: 3px;
+  }
+  ::selection { background: rgb(198 164 92 / 0.35); }
+
+  /* Khmer has no italic, letterspacing breaks its clusters, and its stacked vowels need air. */
+  html:lang(km) * { letter-spacing: 0 !important; font-style: normal !important; }
+  html:lang(km) body { line-height: 2; }
+}
+
+/* Fine laid-paper grain, tiled from one small raster. */
+@utility paper {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* One warm grade so every photograph belongs to the same album. */
+@utility grade {
+  filter: sepia(0.2) saturate(0.88) brightness(1.03);
+}
+
+@utility caps {
+  font-family: var(--font-caps);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  &:lang(km) { font-size: 0.9375rem; }
+}
+
+/* Script names, sized with --names. Moul is far wider than Great Vibes, so Khmer is set smaller. */
+@utility names {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: var(--names);
+  line-height: 1.15;
+  &:lang(km) { font-size: calc(var(--names) * 0.56); line-height: 2; }
+}
+
+@utility gutter {
+  padding-inline: max(1.5rem, 6vw);
+}
+
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0;
+  font-size: 1.0625rem;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgb(152 118 61 / 0.55);
+  border-radius: 0;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  &::placeholder { color: var(--color-taupe); opacity: 0.8; }
+  &:focus {
+    outline: none;
+    border-color: var(--color-gold-dark);
+    box-shadow: 0 1px 0 var(--color-gold-dark);
+  }
+  &[aria-invalid="true"] {
+    border-color: #9b3d2e;
+    box-shadow: 0 1px 0 #9b3d2e;
+  }
+}
+
+dialog {
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  &::backdrop { background: transparent; }
+}
+
+@keyframes petal {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0); opacity: 0; }
+  12% { opacity: 0.8; }
+  50% { transform: translate3d(6vw, 48vh, 0) rotate(160deg); }
+  85% { opacity: 0.7; }
+  100% { transform: translate3d(-3vw, 108vh, 0) rotate(330deg); opacity: 0; }
+}
+@keyframes shimmer {
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .petals { display: none; }
+  *, ::before, ::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+
+/* Section titles: Khmer wedding stationery is traditionally headed in Moul. */
+@utility lang-title {
+  font-family: var(--font-caps);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 7vw, 3.5rem);
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-bronze);
+  &:lang(km) { font-family: var(--font-script); font-weight: 400; font-size: clamp(1.375rem, 5.4vw, 2.5rem); line-height: 2; }
+}
+
+/* Small phones: keep the envelope and its button on one screen. */
+@custom-variant short (@media (max-height: 700px));
+
+/* Khmer size adjustments, kept beside each other so the scale stays coherent. */
+@utility lang-hero {
+  &:lang(km) {
+    line-height: 1.75 !important;
+  }
+}
+@utility lang-lede {
+  &:lang(km) { font-size: clamp(1.125rem, 2.4vw, 1.375rem); line-height: 2.1; }
+}
+@utility lang-parents {
+  &:lang(km) { font-size: 1.0625rem; line-height: 1.9; }
+}
+@utility lang-h3 {
+  &:lang(km) { font-size: clamp(1.5rem, 4vw, 2.125rem); line-height: 1.7; }
+}
+@utility lang-wish {
+  &:lang(km) { font-size: 1.125rem; line-height: 1.9; }
+}
+@utility lang-schedule {
+  &:lang(km) { grid-template-columns: minmax(8.5rem, 11rem) 1fr; }
+}
+@utility lang-digits {
+  &:lang(km) { font-size: clamp(2.75rem, 13vw, 5rem); line-height: 1.6; }
+}
+@utility lang-digit {
+  &:lang(km) { width: 0.72em; }
+}
+@utility lang-card-names {
+  &:lang(km) { font-size: 5.6cqw; line-height: 1.75 !important; }
+}
+@utility lang-card-guest {
+  &:lang(km) { font-size: max(0.9375rem, 2.6cqw); line-height: 1.7; }
+}
+@utility lang-card-line {
+  &:lang(km) { font-size: max(0.75rem, 2.1cqw); line-height: 1.8 !important; }
+}
