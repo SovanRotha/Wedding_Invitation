@@ -15,13 +15,14 @@ export function SiteShell({ site, preview, children }: { site: OnlineSite; previ
   );
 }
 
-/** Shown while the couple has the website switched off, or the backend cannot be reached. */
-export function ClosedDoor({ message }: { message?: Text }) {
+/** Shown while the couple has the website switched off, or, before any copy of it was saved, while the backend wakes. */
+export function ClosedDoor({ message, waking = false }: { message?: Text; waking?: boolean }) {
   const written = message && (message.en || message.km);
   const en = written ? message.en : "The invitation will be back in a moment. Please try again shortly.";
   const km = written ? message.km : "លិខិតអញ្ជើញនឹងត្រឡប់មកវិញក្នុងពេលឆាប់ៗ។ សូមព្យាយាមម្តងទៀត។";
   return (
     <main className="paper flex min-h-svh flex-col items-center justify-center px-6 text-center">
+      {waking && <meta httpEquiv="refresh" content="6" />}
       <Divider className="mb-8" />
       {en && <h1 className="max-w-2xl whitespace-pre-line text-3xl leading-snug sm:text-4xl">{en}</h1>}
       {km && (

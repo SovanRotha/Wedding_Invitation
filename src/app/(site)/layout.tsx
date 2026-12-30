@@ -28,6 +28,6 @@ export async function generateViewport(): Promise<Viewport> {
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const site = await getSite();
-  if (!site?.online) return <ClosedDoor message={site?.message} />;
+  if (!site?.online) return <ClosedDoor message={site?.message} waking={!site} />;
   return <SiteShell site={site}>{children}</SiteShell>;
 }

@@ -4,11 +4,13 @@ import { useState, type FormEvent } from "react";
 import { Divider, Frame } from "@/components/ornaments/Ornaments";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { useSlow } from "@/lib/useSlow";
 import { admin, messageOf } from "./api";
 
 export function LoginForm() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const slow = useSlow(busy);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -49,6 +51,7 @@ export function LoginForm() {
           <Button type="submit" disabled={busy}>
             {busy ? "Signing in…" : "Sign in"}
           </Button>
+          <p role="status" className="text-center leading-snug empty:hidden">{slow && "The server is waking up. This can take up to a minute."}</p>
           <p role="alert" className="text-center leading-snug text-[#8a3224] empty:hidden">
             {error}
           </p>

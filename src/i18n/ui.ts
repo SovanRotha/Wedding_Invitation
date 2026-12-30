@@ -95,6 +95,7 @@ export const ui = {
     message: text("A message for the couple (optional)", "សារជូនគូស្វាមីភរិយាថ្មី (មិនចាំបាច់)"),
     send: text("Send reply", "ផ្ញើចម្លើយ"),
     sending: text("Sending…", "កំពុងផ្ញើ…"),
+    slow: text("This can take up to a minute. Please keep this page open.", "អាចចំណាយពេលរហូតដល់មួយនាទី។ សូមកុំបិទទំព័រនេះ។"),
     failed: text("Your reply did not go through. Please check your connection and send it again.", "ការឆ្លើយតបមិនបានជោគជ័យ។ សូមពិនិត្យអ៊ីនធឺណិត រួចផ្ញើម្តងទៀត។"),
     nameError: text("Please enter your full name.", "សូមបញ្ចូលឈ្មោះពេញ។"),
     phoneError: text("Please enter a phone number we can reach you on.", "សូមបញ្ចូលលេខទូរស័ព្ទដែលអាចទាក់ទងបាន។"),

@@ -15,6 +15,12 @@ export class ApiError extends Error {
 /** Fired after anything is saved, so the publish button knows to look again. */
 export const SAVED = "admin:saved";
 
+/** Also has the website replace the copy of the wedding it keeps for guests. */
+function saved(path: string) {
+  dispatchEvent(new Event(SAVED));
+  if (path !== "/login" && path !== "/logout") void fetch("/admin/refresh", { method: "POST", keepalive: true }).catch(() => {});
+}
+
 const csrf = (): Record<string, string> => {
   const token = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1];
   return token ? { "X-XSRF-TOKEN": decodeURIComponent(token) } : {};
@@ -57,7 +63,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   const json = parse(await response.text());
   if (!response.ok) throw failure(response.status, json);
-  if (method !== "GET") dispatchEvent(new Event(SAVED));
+  if (method !== "GET") saved(path);
   return json as T;
 }
 
@@ -74,7 +80,7 @@ function upload<T>(path: string, fields: Record<string, string | Blob>, onProgre
     xhr.onload = () => {
       const json = parse(xhr.responseText);
       if (xhr.status >= 400) return reject(failure(xhr.status, json));
-      dispatchEvent(new Event(SAVED));
+      saved(path);
       resolve(json as T);
     };
     xhr.send(form);

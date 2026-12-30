@@ -10,6 +10,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { useSite, useUi } from "@/site/SiteProvider";
 import { api } from "@/lib/api";
 import { settle } from "@/lib/motion";
+import { useSlow } from "@/lib/useSlow";
 import type { Text, Wish } from "@/lib/types";
 
 const PAGE = 6;
@@ -111,6 +112,7 @@ function WishForm({ guestName, onAdded }: { guestName: string | null; onAdded: (
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<{ name?: Text; message?: Text }>({});
   const [status, setStatus] = useState<"idle" | "sending" | "saved" | "pending" | "failed">("idle");
+  const slow = useSlow(status === "sending");
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -173,6 +175,7 @@ function WishForm({ guestName, onAdded }: { guestName: string | null; onAdded: (
         {t(status === "sending" ? ui.form.sending : ui.signBook)}
       </Button>
       <p role="status" className="min-h-7 text-center text-base">
+        {slow && t(ui.form.slow)}
         {status === "saved" && t(ui.wishSaved)}
         {status === "pending" && t(ui.wishPending)}
         {status === "failed" && t(ui.wishFailed)}

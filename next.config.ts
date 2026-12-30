@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
+import { apiAddress as apiUrl, webAddress } from "./src/lib/address";
 
-const apiUrl = (process.env.API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
-/** Where uploaded images are served from: the R2 bucket's public address, or Laravel's /storage in development. */
-const mediaUrl = (process.env.MEDIA_URL || "http://localhost:8000/storage").replace(/\/$/, "");
+/** Where uploaded images are served from: the R2 bucket's public address, or Laravel's own /storage. */
+const mediaUrl = webAddress(process.env.MEDIA_URL, process.env.API_URL ? `${apiUrl}/storage` : "http://localhost:8000/storage");
 
 const config: NextConfig = {
   images: {

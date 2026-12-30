@@ -16,6 +16,7 @@ import { api } from "@/lib/api";
 import { digits, formatShortDate } from "@/lib/format";
 import { settle, silk } from "@/lib/motion";
 import { readStored, writeStored } from "@/lib/storage";
+import { useSlow } from "@/lib/useSlow";
 import type { Diet, RsvpInput, Text } from "@/lib/types";
 
 const diets = Object.keys(defaultUi.diets) as Diet[];
@@ -48,6 +49,7 @@ export function Rsvp({ guestSlug, guestName, seats }: RsvpProps) {
   const storageKey = `wedding.rsvp.${guestSlug ?? "open"}`;
   const form = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<Status>("editing");
+  const slow = useSlow(status === "sending");
   const [errors, setErrors] = useState<Errors>({});
   const [draft, setDraft] = useState<Draft>({
     guestSlug,
@@ -223,6 +225,7 @@ export function Rsvp({ guestSlug, guestName, seats }: RsvpProps) {
                 <Button type="submit" disabled={status === "sending"} className="w-full sm:w-auto sm:min-w-64">
                   {t(status === "sending" ? ui.form.sending : ui.form.send)}
                 </Button>
+                <p role="status" className="max-w-sm text-base leading-snug empty:hidden">{slow && t(ui.form.slow)}</p>
                 <p role="alert" className="max-w-sm text-base leading-snug text-[#8a3224] empty:hidden">
                   {status === "failed" && t(ui.form.failed)}
                 </p>

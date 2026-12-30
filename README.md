@@ -8,7 +8,7 @@ A bilingual (English and Khmer) wedding invitation with a private dashboard for 
 
 ## Set up
 
-You need Node.js, PHP 8.3 or later (with the `pdo_pgsql`, `gd` and `exif` extensions), Composer and PostgreSQL.
+You need Node.js, PHP 8.4.1 or later (with the `pdo_pgsql`, `gd` and `exif` extensions), Composer and PostgreSQL.
 
 Keep the two repositories side by side:
 
@@ -47,6 +47,14 @@ Edits to text, dates, layout, music and colours are saved as a draft. Guests see
 - replacing, cropping or repositioning a photograph already on the site
 - guests, RSVPs and guestbook approval
 - the switches in Website Settings, such as taking the website offline or closing RSVPs
+
+## The saved copy
+
+The website keeps a copy of the published invitation and opens from it, so guests never wait for the API. Every change in the dashboard replaces the copy at once, and it is checked again every five minutes. If the API is asleep or unreachable, guests see the last good copy; replies and wishes wait until it answers.
+
+Set the same `SITE_KEY` (a long random text, such as the output of `openssl rand -hex 32`) here and in the backend's `.env` to keep a copy of the guests' names too. Without it, a personal link opened while the API is unreachable shows the general invitation, and the API's limit on replies counts all guests as one visitor.
+
+Changes made outside the dashboard, such as directly in the database, can take five minutes and one more visit to appear.
 
 ## Templates
 
