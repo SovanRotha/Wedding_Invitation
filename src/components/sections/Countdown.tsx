@@ -5,29 +5,32 @@ import { useEffect, useState } from "react";
 import { Pearls, Satin, Spray } from "@/components/ornaments/Botanicals";
 import { Divider } from "@/components/ornaments/Ornaments";
 import { Reveal } from "@/components/ui/Reveal";
-import { wedding } from "@/data/wedding";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { ui } from "@/i18n/ui";
+import { useTemplate, useUi, useWedding } from "@/site/SiteProvider";
 import { digits, formatDate } from "@/lib/format";
 import { settle } from "@/lib/motion";
 
-const target = new Date(wedding.date).getTime();
-
 /** Whole seconds left, or null until the browser's clock is known. */
-function useSecondsLeft(): number | null {
+function useSecondsLeft(until: string | null): number | null {
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
+    if (!until) return;
+    const target = new Date(until).getTime();
     const tick = () => setLeft(Math.max(0, Math.ceil((target - Date.now()) / 1000)));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [until]);
   return left;
 }
 
 export function Countdown() {
   const { t, locale } = useLanguage();
-  const left = useSecondsLeft();
+  const wedding = useWedding();
+  const ui = useUi();
+  const { dark, backdrop } = useTemplate();
+  const scene = "skyline" in backdrop && !wedding.appearance.background;
+  const left = useSecondsLeft(wedding.date);
   const done = left === 0;
   const units = [
     { label: ui.days, value: left && Math.floor(left / 86400) },
@@ -37,10 +40,10 @@ export function Countdown() {
   ];
 
   return (
-    <section aria-labelledby="countdown-title" className="relative flex flex-col items-center overflow-hidden bg-cream pb-44 pt-24 text-center sm:py-36">
+    <section aria-labelledby="countdown-title" className={`relative flex flex-col items-center overflow-hidden bg-cream pt-24 text-center ${scene ? "pb-72 sm:pt-28 sm:pb-[max(18rem,25vw)]" : "pb-44 sm:py-36"} ${dark ? "on-dark" : ""}`}>
       <Satin />
-      <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,rgb(255_251_243/.8),transparent)]" />
-      <Spray corner="bl" className="-bottom-14 -left-16 w-52 sm:w-80 lg:w-[25rem]" />
+      {!scene && <div className={`absolute inset-0 ${dark ? "bg-[radial-gradient(70%_70%_at_50%_45%,rgb(0_0_0/.45),transparent)]" : "bg-[radial-gradient(60%_60%_at_50%_45%,rgb(255_251_243/.8),transparent)]"}`} />}
+      {!scene && <Spray corner="bl" className="-bottom-14 -left-16 w-52 sm:w-80 lg:w-[25rem]" />}
       <Pearls className="-right-6 bottom-2 w-44 sm:right-[5%] sm:w-56" />
       <Reveal className="gutter relative w-full">
         <h2 id="countdown-title" className="lang-title">

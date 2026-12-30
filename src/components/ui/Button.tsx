@@ -5,7 +5,7 @@ const base =
   "after:pointer-events-none after:absolute after:inset-[4px] after:border after:transition-[inset] after:duration-500 hover:after:inset-[7px]";
 
 const variants = {
-  gold: "bg-gold after:border-ivory/60 hover:bg-[#d3b36d] hover:shadow-paper",
+  gold: "bg-gold after:border-ivory/60 hover:bg-[color-mix(in_oklab,var(--color-gold)_82%,white)] hover:shadow-paper",
   line: "border border-gold-dark/70 after:border-gold/35 hover:bg-gold/15",
 };
 

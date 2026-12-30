@@ -52,13 +52,14 @@ export interface MusicControls {
 }
 
 /** Plays the couple's song from an audio file or a YouTube video. */
-export function useMusic(music: Music): MusicControls {
+export function useMusic(music: Music | null): MusicControls {
   const [playing, setPlaying] = useState(false);
   const screen = useRef<HTMLDivElement>(null);
   const controls = useRef({ play: () => {}, pause: () => {} });
   const wanted = useRef(false);
 
   useEffect(() => {
+    if (!music) return;
     if (music.kind === "file") {
       const audio = new Audio();
       audio.preload = "none";

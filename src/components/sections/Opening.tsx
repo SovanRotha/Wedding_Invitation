@@ -1,18 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef, useState } from "react";
-import cardArt from "@/assets/botanical/card.webp";
-import envelopeBack from "@/assets/botanical/envelope-back.webp";
-import envelopeFront from "@/assets/botanical/envelope-front.webp";
 import { Pearls, Satin, Spray, WaxSeal } from "@/components/ornaments/Botanicals";
-import { Divider } from "@/components/ornaments/Ornaments";
+import { Divider, Frame } from "@/components/ornaments/Ornaments";
 import { Button } from "@/components/ui/Button";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
-import { wedding } from "@/data/wedding";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { ui } from "@/i18n/ui";
+import { useTemplate, useUi, useWedding } from "@/site/SiteProvider";
 import { formatDate, formatTime } from "@/lib/format";
 import { settle, silk } from "@/lib/motion";
 
@@ -27,11 +23,13 @@ interface OpeningProps {
 }
 
 /**
- * The invitation on champagne satin. The card slides up out of its envelope on
+ * The invitation on satin. The card slides up out of its envelope on
  * arrival; opening it lets the envelope fall away and brings the card forward.
  */
 export function Opening({ guestName, onOpen, onOpened }: OpeningProps) {
   const { t } = useLanguage();
+  const ui = useUi();
+  const { art, card, crest } = useTemplate();
   const [opening, setOpening] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -53,7 +51,7 @@ export function Opening({ guestName, onOpen, onOpened }: OpeningProps) {
   return (
     <motion.section
       aria-label={t(ui.youAreInvited)}
-      className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-[#eedcc0]"
+      className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-cream"
       exit={{ opacity: 0, transition: { duration: 1.1, ease: silk } }}
     >
       <div className="relative flex min-h-full items-center justify-center overflow-hidden py-2">
@@ -65,7 +63,7 @@ export function Opening({ guestName, onOpen, onOpened }: OpeningProps) {
         {/* Laid out in a 794 x 992 space; children size themselves in cqw. */}
         <div className="relative aspect-[794/992] shrink-0 [container-type:inline-size] [width:max(28.5rem,min(138vw,calc((100svh-1rem)*0.8),46rem))]">
           <motion.div {...envelope} className="absolute left-0 top-[1%] w-full">
-            <Image src={envelopeBack} alt="" sizes="(min-width: 640px) 736px, 140vw" loading="eager" className="h-auto w-full" />
+            <Image src={art.envelopeBack} alt="" sizes="(min-width: 640px) 736px, 140vw" loading="eager" className="h-auto w-full" />
           </motion.div>
 
           {/* Clipped at the envelope's foot, so the card can wait inside it */}
@@ -76,13 +74,13 @@ export function Opening({ guestName, onOpen, onOpened }: OpeningProps) {
               animate={opening ? { y: "-1%", scale: 1.1, opacity: 1 } : { y: "0%", scale: 1, opacity: 1 }}
               transition={opening ? settle(1.7, 0.15) : { ...settle(2, 0.5), opacity: { duration: 0.4, delay: 0.3 } }}
             >
-              <Image src={cardArt} alt="" fill sizes="(min-width: 640px) 570px, 110vw" loading="eager" />
+              {card ? <Image src={card} alt="" fill sizes="(min-width: 640px) 570px, 110vw" loading="eager" /> : <PaperCard crest={crest} />}
               <CardText guestName={guestName} />
             </motion.div>
           </div>
 
           <motion.div {...envelope} className="absolute left-0 top-[1%] w-full">
-            <Image src={envelopeFront} alt="" sizes="(min-width: 640px) 736px, 140vw" loading="eager" className="h-auto w-full" />
+            <Image src={art.envelopeFront} alt="" sizes="(min-width: 640px) 736px, 140vw" loading="eager" className="h-auto w-full" />
             <WaxSeal className="absolute left-[41%] top-[74.5%] w-[18.5%]" />
             <div className="absolute inset-x-0 top-[93%] flex justify-center">
               <Button onClick={open}>{t(ui.openInvitation)}</Button>
@@ -99,8 +97,23 @@ export function Opening({ guestName, onOpen, onOpened }: OpeningProps) {
   );
 }
 
+/** Card stock with the template's own frame, and flowers over two corners. */
+function PaperCard({ crest }: { crest?: StaticImageData }) {
+  return (
+    <div className="paper absolute inset-x-[6%] inset-y-[3.5%] bg-ivory shadow-paper">
+      <Frame className="inset-[2.2cqw]" corner="size-20 sm:size-28" />
+      {crest && <Image src={crest} alt="" sizes="260px" loading="eager" className="absolute left-1/2 top-[3.7cqw] h-auto w-[29cqw] -translate-x-1/2" />}
+      <Spray corner="tl" eager className="-left-[9cqw] -top-[8cqw] w-[31cqw]" />
+      <Spray corner="tr" eager className="-right-[9cqw] -top-[8cqw] w-[31cqw]" />
+    </div>
+  );
+}
+
 function CardText({ guestName }: { guestName: string | null }) {
   const { t, locale } = useLanguage();
+  const wedding = useWedding();
+  const ui = useUi();
+  const venue = wedding.venues[0];
   const caps = "font-caps uppercase leading-[1.5]";
   return (
     <div className="absolute inset-x-[19%] top-[19%] flex flex-col items-center text-center text-bronze [--fine:max(0.6875rem,1.95cqw)]">
@@ -123,8 +136,8 @@ function CardText({ guestName }: { guestName: string | null }) {
       </div>
       <p className={`${caps} mt-[2cqw] text-[length:max(0.75rem,2.5cqw)] lang-card-line`}>{formatDate(wedding.date, locale)}</p>
       <p className={`${caps} text-[length:max(0.75rem,2.1cqw)] lang-card-line`}>{formatTime(wedding.date, locale)}</p>
-      <p className={`${caps} mt-[1.6cqw] max-w-[34cqw] text-[length:max(0.8125rem,2.5cqw)] font-semibold !leading-[1.25] lang-card-line`}>{t(wedding.venue.name)}</p>
-      <p className={`${caps} text-[length:var(--fine)]`}>{t(wedding.venue.city)}</p>
+      {venue && <p className={`${caps} mt-[1.6cqw] max-w-[34cqw] text-[length:max(0.8125rem,2.5cqw)] font-semibold !leading-[1.25] lang-card-line`}>{t(venue.name)}</p>}
+      {venue && <p className={`${caps} text-[length:var(--fine)]`}>{t(venue.city)}</p>}
       <Divider className="mt-[1cqw] !w-[27cqw]" />
     </div>
   );

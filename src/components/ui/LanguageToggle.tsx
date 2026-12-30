@@ -12,11 +12,12 @@ const options: { locale: Locale; label: string; name: string }[] = [
 ];
 
 export function LanguageToggle() {
-  const { locale, setLocale } = useLanguage();
+  const { locale, languages, setLocale } = useLanguage();
   const id = useId();
+  if (languages.length < 2) return null;
   return (
     <div role="group" aria-label="Language / ភាសា" className="flex items-center text-[0.9375rem]">
-      {options.map((o) => (
+      {options.filter((o) => languages.includes(o.locale)).map((o) => (
         <button
           key={o.locale}
           type="button"

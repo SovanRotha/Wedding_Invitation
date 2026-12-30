@@ -5,20 +5,20 @@ const escapeIcs = (s: string) => s.replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\
 
 interface CalendarContext {
   couple: string;
-  address: string;
+  /** Venue and address, on one line. */
+  place: string;
   locale: Locale;
 }
 
-const summary = (e: WeddingEvent, c: CalendarContext) => `${c.couple} · ${e.title[c.locale]}`;
-const place = (e: WeddingEvent, c: CalendarContext) => `${e.venue.name[c.locale]}, ${c.address}`;
+const summary = (e: WeddingEvent, c: CalendarContext) => `${c.couple} · ${(e.title[c.locale] || e.title.en || e.title.km)}`;
 
 export function googleCalendarUrl(event: WeddingEvent, context: CalendarContext): string {
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: summary(event, context),
     dates: `${utc(event.start)}/${utc(event.end)}`,
-    location: place(event, context),
-    details: event.note[context.locale],
+    location: context.place,
+    details: event.note[context.locale] || event.note.en,
   });
   return `https://calendar.google.com/calendar/render?${params}`;
 }
@@ -36,8 +36,8 @@ export function downloadIcs(events: WeddingEvent[], context: CalendarContext): v
       `DTSTART:${utc(e.start)}`,
       `DTEND:${utc(e.end)}`,
       `SUMMARY:${escapeIcs(summary(e, context))}`,
-      `LOCATION:${escapeIcs(place(e, context))}`,
-      `DESCRIPTION:${escapeIcs(e.note[context.locale])}`,
+      `LOCATION:${escapeIcs(context.place)}`,
+      `DESCRIPTION:${escapeIcs(e.note[context.locale] || e.note.en)}`,
       "END:VEVENT",
     ]),
     "END:VCALENDAR",

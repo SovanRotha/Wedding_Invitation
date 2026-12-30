@@ -6,22 +6,24 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Reveal } from "@/components/ui/Reveal";
-import { wedding } from "@/data/wedding";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { ui } from "@/i18n/ui";
+import { useUi, useWedding } from "@/site/SiteProvider";
 
 /** Gifts on one leaf, sharing on the other. */
 export function GiftAndShare() {
   const { t } = useLanguage();
+  const wedding = useWedding();
+  const ui = useUi();
+  const hasGifts = wedding.giftAccounts.length > 0;
   return (
     <section className="paper bg-cream py-20 sm:py-28">
-      <div className="mx-auto grid max-w-6xl gap-20 px-6 sm:px-10 lg:grid-cols-2 lg:gap-0">
-        <Reveal className="lg:border-r lg:border-gold/50 lg:pr-20">
+      <div className={`mx-auto grid max-w-6xl gap-20 px-6 sm:px-10 lg:gap-0 ${hasGifts ? "lg:grid-cols-2" : "justify-center"}`}>
+        {hasGifts && <Reveal className="lg:border-r lg:border-gold/50 lg:pr-20">
           <h2 className="text-4xl leading-tight sm:text-5xl lang-h3">{t(ui.giftTitle)}</h2>
           <p className="mt-5 max-w-md text-ink/85">{t(ui.giftBody)}</p>
           <ul className="mt-7">
             {wedding.giftAccounts.map((a) => (
-              <li key={a.number} className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-t border-gold/50 py-5">
+              <li key={a.id} className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-t border-gold/50 py-5">
                 <div>
                   <p className="text-base text-ink/85">
                     {a.bank} · {a.currency}
@@ -33,8 +35,8 @@ export function GiftAndShare() {
               </li>
             ))}
           </ul>
-        </Reveal>
-        <Reveal delay={0.1} className="lg:pl-20">
+        </Reveal>}
+        <Reveal delay={0.1} className={hasGifts ? "lg:pl-20" : ""}>
           <ShareInvitation />
         </Reveal>
       </div>
@@ -44,6 +46,8 @@ export function GiftAndShare() {
 
 function ShareInvitation() {
   const { t } = useLanguage();
+  const wedding = useWedding();
+  const ui = useUi();
   const [url, setUrl] = useState("");
   const [canShare, setCanShare] = useState(false);
 

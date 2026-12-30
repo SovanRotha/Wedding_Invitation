@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
+/* The --site- variables come from Website Appearance; see src/site/theme.ts. */
 @theme inline {
-  --color-ivory: #f9f5ec;
-  --color-cream: #f5ead8;
-  --color-gold: #c6a45c;
-  --color-gold-dark: #98763d;
+  --color-ivory: var(--site-ivory, #f9f5ec);
+  --color-cream: var(--site-cream, #f5ead8);
+  --color-gold: var(--site-gold, #c6a45c);
+  --color-gold-dark: var(--site-gold-dark, #98763d);
   /* Dark gold, deepened until it is comfortable to read at any size. */
-  --color-bronze: #7d5f2f;
-  --color-ink: #33291f;
+  --color-bronze: var(--site-bronze, #7d5f2f);
+  --color-ink: var(--site-ink, #33291f);
   --color-taupe: #817363;
 
   /* Khmer glyphs fall through to the Khmer face in each stack. */
-  --font-display: var(--font-cormorant), var(--font-khmer), Georgia, serif;
-  --font-body: var(--font-lato), var(--font-khmer), system-ui, sans-serif;
-  --font-caps: var(--font-cinzel), var(--font-khmer), Georgia, serif;
-  --font-script: var(--font-vibes), var(--font-moul), cursive;
+  --font-display: var(--site-font-display, var(--font-cormorant)), var(--font-khmer), Georgia, serif;
+  --font-body: var(--site-font-body, var(--font-lato)), var(--font-khmer), system-ui, sans-serif;
+  --font-caps: var(--site-font-caps, var(--font-cinzel)), var(--font-khmer), Georgia, serif;
+  --font-script: var(--site-font-script, var(--font-vibes)), var(--font-moul), cursive;
 
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-paper: 0 1px 2px rgb(51 41 31 / 0.06), 0 18px 50px -18px rgb(51 41 31 / 0.25);
@@ -52,8 +53,8 @@
   ::selection { background: rgb(198 164 92 / 0.35); }
 
   /* Khmer has no italic, letterspacing breaks its clusters, and its stacked vowels need air. */
-  html:lang(km) * { letter-spacing: 0 !important; font-style: normal !important; }
-  html:lang(km) body { line-height: 2; }
+  *:lang(km) { letter-spacing: 0 !important; font-style: normal !important; }
+  body:lang(km), .contents[lang="km"] { line-height: 2; }
 }
 
 /* Fine laid-paper grain, tiled from one small raster. */
@@ -63,7 +64,16 @@
 
 /* One warm grade so every photograph belongs to the same album. */
 @utility grade {
-  filter: sepia(0.2) saturate(0.88) brightness(1.03);
+  filter: var(--site-grade, sepia(0.2) saturate(0.88) brightness(1.03));
+}
+
+/* Writing on dark satin: the text colours turn light for everything inside. */
+@utility on-dark {
+  --site-ink: #fdf8ec;
+  --site-bronze: #f4dfae;
+  --color-ink: var(--site-ink);
+  --color-bronze: var(--site-bronze);
+  color: var(--site-ink);
 }
 
 @utility caps {

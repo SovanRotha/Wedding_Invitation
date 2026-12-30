@@ -5,13 +5,14 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Divider } from "@/components/ornaments/Ornaments";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
-import { wedding } from "@/data/wedding";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { ui } from "@/i18n/ui";
+import { useTemplate, useUi, useWedding } from "@/site/SiteProvider";
+import { sectionsToShow } from "@/site/sections";
 import { settle } from "@/lib/motion";
 
-const sections = ["story", "details", "gallery", "location", "rsvp", "guestbook"] as const;
-type SectionId = (typeof sections)[number];
+const links = ["story", "details", "gallery", "location", "rsvp", "guestbook"] as const;
+type SectionId = (typeof links)[number];
+const isLink = (key: string): key is SectionId => (links as readonly string[]).includes(key);
 
 /** The section crossing the middle of the screen, if any. */
 function useActiveSection(): SectionId | null {
@@ -26,7 +27,7 @@ function useActiveSection(): SectionId | null {
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );
-    for (const id of sections) {
+    for (const id of links) {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     }
@@ -37,6 +38,10 @@ function useActiveSection(): SectionId | null {
 
 export function Navigation() {
   const { t } = useLanguage();
+  const wedding = useWedding();
+  const ui = useUi();
+  const { hero } = useTemplate();
+  const sections = sectionsToShow(wedding).filter(isLink);
   const active = useActiveSection();
   const menu = useRef<HTMLDialogElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -54,13 +59,13 @@ export function Navigation() {
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={settle(1.2, 0.8)}
-      className={`fixed inset-x-0 top-0 z-30 transition-[background-color,box-shadow] duration-700 ${scrolled ? "bg-ivory/95 shadow-[0_1px_0_rgb(198_164_92/0.45)]" : ""}`}
+      className={`fixed inset-x-0 top-0 z-30 transition-[background-color,box-shadow] duration-700 ${scrolled || hero === "panel" || hero === "gable" ? "bg-ivory/95 shadow-[0_1px_0_rgb(198_164_92/0.45)]" : ""}`}
     >
       <nav aria-label={t(ui.nav.label)} className="mx-auto flex h-16 max-w-[90rem] items-center justify-between px-4 sm:px-8">
         <a href="#top" aria-label={t(ui.nav.top)} className="flex min-h-11 items-center gap-1 font-display text-2xl font-medium">
-          {wedding.initials[0]}
+          {wedding.groom.initial || t(wedding.groom.name)[0]}
           <span className="text-lg italic text-bronze">&amp;</span>
-          {wedding.initials[1]}
+          {wedding.bride.initial || t(wedding.bride.name)[0]}
         </a>
         <ul className="hidden items-center gap-8 lg:flex">
           {sections.map((id) => (

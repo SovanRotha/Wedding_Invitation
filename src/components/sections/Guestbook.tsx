@@ -7,7 +7,7 @@ import { Field, invalid } from "@/components/ui/Field";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { ui } from "@/i18n/ui";
+import { useSite, useUi } from "@/site/SiteProvider";
 import { api } from "@/lib/api";
 import { settle } from "@/lib/motion";
 import type { Text, Wish } from "@/lib/types";
@@ -16,6 +16,8 @@ const PAGE = 6;
 
 export function Guestbook({ guestName }: { guestName: string | null }) {
   const { t } = useLanguage();
+  const ui = useUi();
+  const { settings } = useSite();
   const [wishes, setWishes] = useState<Wish[] | "loading" | "failed">("loading");
   const [shown, setShown] = useState(PAGE);
 
@@ -39,13 +41,17 @@ export function Guestbook({ guestName }: { guestName: string | null }) {
       </div>
       <div className="mx-auto mt-14 grid max-w-7xl gap-14 px-6 sm:px-10 lg:mt-20 lg:grid-cols-[4fr_8fr] lg:gap-20">
         <Reveal className="lg:sticky lg:top-28 lg:self-start">
-          <WishForm
-            guestName={guestName}
-            onAdded={(wish) => {
-              setWishes((current) => (Array.isArray(current) ? [wish, ...current] : [wish]));
-              setShown((n) => n + 1);
-            }}
-          />
+          {settings.guestbookOpen ? (
+            <WishForm
+              guestName={guestName}
+              onAdded={(wish) => {
+                setWishes((current) => (Array.isArray(current) ? [wish, ...current] : [wish]));
+                setShown((n) => n + 1);
+              }}
+            />
+          ) : (
+            <p className="font-display text-2xl italic">{t(ui.guestbookClosed)}</p>
+          )}
         </Reveal>
 
         {wishes === "loading" ? (
@@ -99,10 +105,12 @@ export function Guestbook({ guestName }: { guestName: string | null }) {
 
 function WishForm({ guestName, onAdded }: { guestName: string | null; onAdded: (wish: Wish) => void }) {
   const { t } = useLanguage();
+  const ui = useUi();
+  const { preview } = useSite();
   const [name, setName] = useState(guestName ?? "");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<{ name?: Text; message?: Text }>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "saved" | "failed">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "saved" | "pending" | "failed">("idle");
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -118,9 +126,11 @@ function WishForm({ guestName, onAdded }: { guestName: string | null; onAdded: (
     }
     setStatus("sending");
     try {
-      onAdded(await api.createWish({ name: name.trim(), message: message.trim() }));
+      const input = { name: name.trim(), message: message.trim() };
+      const wish = preview ? { ...input, id: `preview-${Date.now()}`, createdAt: new Date().toISOString(), approved: true } : await api.createWish(input);
+      if (wish.approved) onAdded(wish);
       setMessage("");
-      setStatus("saved");
+      setStatus(wish.approved ? "saved" : "pending");
     } catch {
       setStatus("failed");
     }
@@ -164,6 +174,7 @@ function WishForm({ guestName, onAdded }: { guestName: string | null; onAdded: (
       </Button>
       <p role="status" className="min-h-7 text-center text-base">
         {status === "saved" && t(ui.wishSaved)}
+        {status === "pending" && t(ui.wishPending)}
         {status === "failed" && t(ui.wishFailed)}
       </p>
     </form>

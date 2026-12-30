@@ -2,15 +2,16 @@
 
 import { motion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
-import { wedding } from "@/data/wedding";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { ui } from "@/i18n/ui";
+import { useUi } from "@/site/SiteProvider";
 import { settle } from "@/lib/motion";
+import type { Text } from "@/lib/types";
 import type { MusicControls } from "@/lib/useMusic";
 
 /** Floating play/pause control for the couple's song. */
-export function MusicButton({ playing, play, pause }: Pick<MusicControls, "playing" | "play" | "pause">) {
+export function MusicButton({ title, playing, play, pause }: Pick<MusicControls, "playing" | "play" | "pause"> & { title: Text }) {
   const { t } = useLanguage();
+  const ui = useUi();
   const Icon = playing ? Pause : Play;
   const label = t(playing ? ui.pauseMusic : ui.playMusic);
   return (
@@ -18,7 +19,7 @@ export function MusicButton({ playing, play, pause }: Pick<MusicControls, "playi
       type="button"
       onClick={playing ? pause : play}
       aria-label={label}
-      title={`${label} · ${t(wedding.music.title)}`}
+      title={`${label} · ${t(title)}`}
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={settle(1, 1.6)}

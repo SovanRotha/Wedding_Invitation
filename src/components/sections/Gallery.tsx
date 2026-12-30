@@ -1,18 +1,18 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
+import { PhotoImage } from "@/components/ui/PhotoImage";
 import { RevealImage } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { wedding } from "@/data/wedding";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { ui } from "@/i18n/ui";
+import { useUi, useWedding } from "@/site/SiteProvider";
 import { Lightbox } from "./Lightbox";
 
 export function Gallery() {
   const { t } = useLanguage();
+  const ui = useUi();
   const [open, setOpen] = useState<number | null>(null);
-  const photos = wedding.gallery;
+  const photos = useWedding().gallery;
 
   return (
     <section id="gallery" aria-labelledby="gallery-title" className="py-20 sm:py-28">
@@ -21,18 +21,17 @@ export function Gallery() {
       </div>
       <ul className="mx-auto mt-14 max-w-[88rem] columns-2 gap-3 px-3 sm:gap-5 sm:px-8 lg:mt-20 lg:columns-3">
         {photos.map((photo, i) => (
-          <li key={photo.alt.en} className="mb-3 break-inside-avoid sm:mb-5">
+          <li key={photo.id} className="mb-3 break-inside-avoid sm:mb-5">
             <button
               type="button"
               onClick={() => setOpen(i)}
-              aria-label={`${t(ui.viewPhoto)}: ${t(photo.alt)}`}
+              aria-label={[t(ui.viewPhoto), t(photo.alt)].filter(Boolean).join(": ")}
               className="group relative block w-full cursor-zoom-in overflow-hidden bg-cream"
             >
               <RevealImage>
-                <Image
-                  src={photo.src}
+                <PhotoImage
+                  photo={photo}
                   alt=""
-                  placeholder="blur"
                   sizes="(min-width: 1024px) 440px, 48vw"
                   className="grade h-auto w-full transition-transform duration-[1.4s] ease-silk group-hover:scale-[1.045]"
                 />

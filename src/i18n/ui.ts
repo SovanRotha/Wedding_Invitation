@@ -2,7 +2,10 @@ import type { Diet, Text } from "@/lib/types";
 
 const text = (en: string, km: string): Text => ({ en, km });
 
-/** Interface copy. Couple-specific copy lives in data/wedding.ts. */
+/**
+ * The original interface copy. Administrators reword it in Language Management;
+ * their versions are stored in the database and laid over this by withTexts().
+ */
 export const ui = {
   together: text("Together with their families", "រួមជាមួយក្រុមគ្រួសារទាំងសងខាង"),
   and: text("and", "និង"),
@@ -56,6 +59,7 @@ export const ui = {
   detailsIntro: text("One day, two celebrations. We would love you to be at both.", "មួយថ្ងៃ ពិធីពីរ។ សូមគោរពអញ្ជើញចូលរួមទាំងពីរ។"),
   directions: text("Get directions", "មើលផ្លូវធ្វើដំណើរ"),
   dressCode: text("Dress code", "សម្លៀកបំពាក់"),
+  goodToKnow: text("Good to know", "ព័ត៌មានបន្ថែម"),
   scheduleTitle: text("Order of the day", "កម្មវិធីប្រចាំថ្ងៃ"),
   addToCalendar: text("Add to calendar", "បន្ថែមទៅប្រតិទិន"),
   googleCalendar: text("Google Calendar", "Google Calendar"),
@@ -104,6 +108,7 @@ export const ui = {
     noSeafood: text("No seafood", "មិនបរិភោគគ្រឿងសមុទ្រ"),
     noNuts: text("No nuts", "មិនបរិភោគគ្រាប់ធញ្ញជាតិ"),
   } satisfies Record<Diet, Text>,
+  rsvpClosed: text("Replies are now closed. Please contact us directly if your plans have changed.", "ការឆ្លើយតបត្រូវបានបិទហើយ។ សូមទាក់ទងយើងខ្ញុំដោយផ្ទាល់ ប្រសិនបើមានការផ្លាស់ប្តូរ។"),
   thankYou: text("Thank you, {name}", "សូមអរគុណ {name}"),
   acceptedBody: text("Your seats are saved. We cannot wait to celebrate with you.", "យើងបានកក់កៅអីជូនលោកអ្នករួចហើយ។ យើងទន្ទឹងរង់ចាំជួបលោកអ្នក។"),
   declinedBody: text("We will miss you, and will be thinking of you on the day.", "យើងនឹងនឹករលឹកលោកអ្នកនៅថ្ងៃនោះ។"),
@@ -116,6 +121,8 @@ export const ui = {
   signBook: text("Sign the guestbook", "ចុះក្នុងសៀវភៅ"),
   wishFailed: text("Your wish was not saved. Please try again.", "ពាក្យជូនពរមិនត្រូវបានរក្សាទុកទេ។ សូមព្យាយាមម្តងទៀត។"),
   wishSaved: text("Thank you. Your wish is in the book.", "សូមអរគុណ។ ពាក្យជូនពររបស់លោកអ្នកត្រូវបានកត់ត្រាទុក។"),
+  wishPending: text("Thank you. Your wish will appear once we have read it.", "សូមអរគុណ។ ពាក្យជូនពររបស់លោកអ្នកនឹងបង្ហាញ បន្ទាប់ពីយើងបានអាន។"),
+  guestbookClosed: text("The guestbook is now closed. Thank you for every kind word.", "សៀវភៅជូនពរត្រូវបានបិទហើយ។ សូមអរគុណសម្រាប់គ្រប់ពាក្យជូនពរ។"),
   wishesEmpty: text("The first page is still blank. Yours could be the first wish.", "ទំព័រដំបូងនៅទទេ។ សូមធ្វើជាអ្នកជូនពរដំបូងគេ។"),
   wishesFailed: text("We could not open the guestbook.", "មិនអាចបើកសៀវភៅជូនពរបានទេ។"),
   retry: text("Try again", "ព្យាយាមម្តងទៀត"),
@@ -144,3 +151,29 @@ export const ui = {
 /** Replaces {placeholders} in a string. */
 export const fill = (template: string, values: Record<string, string>) =>
   template.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
+
+export interface TextEntry {
+  /** Path in `ui`, such as "nav.story". */
+  key: string;
+  original: Text;
+}
+
+const isText = (value: object): value is Text => "en" in value && typeof value.en === "string";
+
+/** Every text above as a flat list. */
+export const allTexts: TextEntry[] = Object.entries(ui).flatMap(([key, value]) =>
+  isText(value) ? [{ key, original: value }] : Object.entries(value).map(([child, original]) => ({ key: `${key}.${child}`, original })),
+);
+
+/** The interface copy with administrators' wording laid over it. */
+export function withTexts(texts: Record<string, Partial<Text>>): typeof ui {
+  const result = structuredClone(ui) as unknown as Record<string, Text | Record<string, Text>>;
+  for (const { key, original } of allTexts) {
+    if (!texts[key]) continue;
+    const [group, child] = key.split(".");
+    const wording = { ...original, ...texts[key] };
+    if (child) (result[group] as Record<string, Text>)[child] = wording;
+    else result[group] = wording;
+  }
+  return result as unknown as typeof ui;
+}

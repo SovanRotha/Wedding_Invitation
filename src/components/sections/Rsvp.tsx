@@ -9,17 +9,16 @@ import { Button } from "@/components/ui/Button";
 import { Field, FieldError, invalid } from "@/components/ui/Field";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { wedding } from "@/data/wedding";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { fill, ui } from "@/i18n/ui";
+import { fill, ui as defaultUi } from "@/i18n/ui";
+import { useSite, useUi, useWedding, useTemplate } from "@/site/SiteProvider";
 import { api } from "@/lib/api";
 import { digits, formatShortDate } from "@/lib/format";
 import { settle, silk } from "@/lib/motion";
 import { readStored, writeStored } from "@/lib/storage";
 import type { Diet, RsvpInput, Text } from "@/lib/types";
 
-const OPEN_INVITE_SEATS = 10;
-const diets = Object.keys(ui.diets) as Diet[];
+const diets = Object.keys(defaultUi.diets) as Diet[];
 
 type Draft = Omit<RsvpInput, "attending"> & { attending: boolean | null };
 type Errors = Partial<Record<"name" | "phone" | "attending", Text>>;
@@ -31,7 +30,7 @@ interface RsvpProps {
   seats: number | null;
 }
 
-function validate(draft: Draft): Errors {
+function validate(draft: Draft, ui: typeof defaultUi): Errors {
   const errors: Errors = {};
   if (draft.name.trim().length < 2) errors.name = ui.form.nameError;
   if (!/^\+?[\d\s().-]+$/.test(draft.phone.trim()) || draft.phone.replace(/\D/g, "").length < 8) errors.phone = ui.form.phoneError;
@@ -41,7 +40,11 @@ function validate(draft: Draft): Errors {
 
 export function Rsvp({ guestSlug, guestName, seats }: RsvpProps) {
   const { t, locale } = useLanguage();
-  const maxParty = seats ?? OPEN_INVITE_SEATS;
+  const { dark } = useTemplate();
+  const ui = useUi();
+  const { replyBy } = useWedding();
+  const { preview, settings } = useSite();
+  const maxParty = seats ?? settings.openInviteSeats;
   const storageKey = `wedding.rsvp.${guestSlug ?? "open"}`;
   const form = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<Status>("editing");
@@ -78,7 +81,7 @@ export function Rsvp({ guestSlug, guestName, seats }: RsvpProps) {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (status === "sending") return;
-    const found = validate(draft);
+    const found = validate(draft, ui);
     setErrors(found);
     const first = (["name", "phone", "attending"] as const).find((key) => found[key]);
     if (first) {
@@ -98,8 +101,10 @@ export function Rsvp({ guestSlug, guestName, seats }: RsvpProps) {
     };
     setStatus("sending");
     try {
-      await api.submitRsvp(reply);
-      writeStored(storageKey, reply);
+      if (!preview) {
+        await api.submitRsvp(reply);
+        writeStored(storageKey, reply);
+      }
       setDraft(reply);
       setStatus("sent");
     } catch {
@@ -112,8 +117,8 @@ export function Rsvp({ guestSlug, guestName, seats }: RsvpProps) {
       <Satin />
       <Spray corner="bl" className="-bottom-20 -left-24 hidden w-[26rem] lg:block" />
       <Pearls className="right-[6%] top-[30%] hidden w-56 lg:block" />
-      <div className="gutter relative">
-        <SectionHeading id="rsvp-title" title={t(ui.rsvpTitle)} intro={fill(t(ui.rsvpIntro), { date: formatShortDate(wedding.replyBy, locale) })} />
+      <div className={`gutter relative ${dark ? "on-dark" : ""}`}>
+        <SectionHeading id="rsvp-title" title={t(ui.rsvpTitle)} intro={settings.rsvpOpen && replyBy ? fill(t(ui.rsvpIntro), { date: formatShortDate(replyBy, locale) }) : undefined} />
       </div>
       <Reveal className="relative mx-4 mt-14 max-w-2xl bg-white shadow-paper sm:mx-auto sm:w-[calc(100%-4rem)]">
         <Frame className="inset-3 sm:inset-4" />
@@ -123,11 +128,15 @@ export function Rsvp({ guestSlug, guestName, seats }: RsvpProps) {
               key="sent"
               name={draft.name}
               attending={draft.attending === true}
-              onChange={() => {
+              onChange={settings.rsvpOpen ? () => {
                 set({ partySize: Math.max(1, draft.partySize) });
                 setStatus("editing");
-              }}
+              } : undefined}
             />
+          ) : !settings.rsvpOpen ? (
+            <p key="closed" className="relative px-9 py-24 text-center font-display text-2xl leading-relaxed sm:px-20">
+              {t(ui.rsvpClosed)}
+            </p>
           ) : (
             <motion.form
               key="form"
@@ -238,12 +247,13 @@ function Step({ label, disabled, onClick, icon: Icon }: { label: string; disable
 const petals = Array.from({ length: 12 }, (_, i) => {
   const angle = (i / 12) * Math.PI * 2;
   const reach = i % 2 ? 150 : 108;
-  return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach, turn: (angle * 180) / Math.PI + 90, tint: i % 2 ? "#f0dcbf" : "#dcc088" };
+  return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach, turn: (angle * 180) / Math.PI + 90, tint: i % 2 ? "var(--petal-1)" : "var(--petal-3)" };
 });
 
 /** The reply is sealed: petals open outward as the wax is pressed. */
-function Confirmation({ name, attending, onChange }: { name: string; attending: boolean; onChange: () => void }) {
+function Confirmation({ name, attending, onChange }: { name: string; attending: boolean; onChange?: () => void }) {
   const { t } = useLanguage();
+  const ui = useUi();
   return (
     <motion.div role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={settle(0.6)} className="relative flex flex-col items-center px-9 py-24 text-center sm:px-20">
       <div className="relative">
@@ -257,7 +267,7 @@ function Confirmation({ name, attending, onChange }: { name: string; attending: 
             animate={{ x: p.x, y: p.y, opacity: [0, 1, 1, 0], scale: 1, rotate: p.turn + 50 }}
             transition={{ duration: 2.6, delay: 0.45 + i * 0.02, ease: silk }}
           >
-            <path d="M10 23C2 18-1 9 4 3c2-3 5-2 6 0 1-2 5-3 7 1 4 6 0 15-7 19Z" fill={p.tint} />
+            <path d="M10 23C2 18-1 9 4 3c2-3 5-2 6 0 1-2 5-3 7 1 4 6 0 15-7 19Z" style={{ fill: p.tint }} />
           </motion.svg>
         ))}
         <motion.div initial={{ scale: 1.9, opacity: 0, rotate: -14 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ duration: 0.8, delay: 0.1, ease: silk }}>
@@ -267,9 +277,11 @@ function Confirmation({ name, attending, onChange }: { name: string; attending: 
       <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={settle(1, 0.7)} className="mt-9">
         <h3 className="text-4xl leading-tight sm:text-5xl lang-h3">{fill(t(ui.thankYou), { name })}</h3>
         <p className="mx-auto mt-4 max-w-sm font-display text-xl leading-relaxed">{t(attending ? ui.acceptedBody : ui.declinedBody)}</p>
-        <button type="button" onClick={onChange} className="mt-6 min-h-11 border-b border-gold text-base transition-colors hover:border-ink">
-          {t(ui.changeReply)}
-        </button>
+        {onChange && (
+          <button type="button" onClick={onChange} className="mt-6 min-h-11 border-b border-gold text-base transition-colors hover:border-ink">
+            {t(ui.changeReply)}
+          </button>
+        )}
       </motion.div>
     </motion.div>
   );

@@ -1,13 +1,14 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { ui } from "@/i18n/ui";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import { useUi } from "@/site/SiteProvider";
 import { useCopy } from "@/lib/useCopy";
 
 /** A quiet text link that copies `value` and confirms it did. */
 export function CopyButton({ value, label, className = "" }: { value: string; label: string; className?: string }) {
   const { t } = useLanguage();
+  const ui = useUi();
   const [state, copy] = useCopy();
   const Icon = state === "copied" ? Check : Copy;
   return (

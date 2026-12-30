@@ -2,10 +2,10 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { PhotoImage } from "@/components/ui/PhotoImage";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { ui } from "@/i18n/ui";
+import { useUi } from "@/site/SiteProvider";
 import { digits } from "@/lib/format";
 import { settle } from "@/lib/motion";
 import type { Photo } from "@/lib/types";
@@ -21,6 +21,7 @@ const SWIPE = 60;
 /** Full-screen viewer. A native modal dialog, so focus is trapped and restored for us. */
 export function Lightbox({ photos, index, onChange }: LightboxProps) {
   const { t, locale } = useLanguage();
+  const ui = useUi();
   const dialog = useRef<HTMLDialogElement>(null);
   const [direction, setDirection] = useState(1);
   const isOpen = index !== null;
@@ -87,7 +88,7 @@ export function Lightbox({ photos, index, onChange }: LightboxProps) {
                 }}
                 className="absolute inset-x-4 inset-y-3 cursor-grab touch-pan-y active:cursor-grabbing sm:inset-x-20"
               >
-                <Image src={photo.src} alt={t(photo.alt)} fill sizes="100vw" placeholder="empty" draggable={false} className="grade object-contain" />
+                <PhotoImage photo={photo} alt={t(photo.alt)} fill sizes="100vw" style={{ backgroundColor: "transparent", objectPosition: "center" }} draggable={false} className="grade object-contain" />
               </motion.div>
             </AnimatePresence>
           </div>

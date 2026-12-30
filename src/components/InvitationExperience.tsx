@@ -1,11 +1,13 @@
 "use client";
 
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { wedding } from "@/data/wedding";
+import { api } from "@/lib/api";
+import type { SectionKey, Text } from "@/lib/types";
 import { useMusic } from "@/lib/useMusic";
-import type { Text } from "@/lib/types";
+import { useSite } from "@/site/SiteProvider";
+import { sectionsToShow } from "@/site/sections";
 import { Navigation } from "./Navigation";
 import { Closing } from "./sections/Closing";
 import { Countdown } from "./sections/Countdown";
@@ -29,13 +31,32 @@ export interface Addressee {
   seats: number | null;
 }
 
+/** Counts one visit per invitation per browser session. */
+function useVisit(slug: string | null, preview: boolean) {
+  useEffect(() => {
+    if (preview) return;
+    const key = `wedding.visit.${slug ?? "open"}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      // Without storage a reload counts again, which is harmless.
+    }
+    api.recordVisit(slug).catch(() => {});
+  }, [slug, preview]);
+}
+
 export function InvitationExperience({ addressee }: { addressee: Addressee | null }) {
   const { t } = useLanguage();
-  const [opened, setOpened] = useState(false);
-  const { playing, play, pause, screen } = useMusic(wedding.music);
+  const { content, preview } = useSite();
+  const { music, appearance } = content;
+  const [opened, setOpened] = useState(!appearance.envelope);
+  const { playing, play, pause, screen } = useMusic(music);
   const main = useRef<HTMLElement>(null);
   const guestName = addressee && t(addressee.name);
+  const slug = addressee?.slug ?? null;
   const seats = addressee?.seats ?? null;
+  useVisit(slug, preview);
 
   useEffect(() => {
     document.documentElement.style.overflow = opened ? "" : "hidden";
@@ -47,27 +68,34 @@ export function InvitationExperience({ addressee }: { addressee: Addressee | nul
 
   const finishOpening = useCallback(() => setOpened(true), []);
 
+  const sections: Record<SectionKey, ReactNode> = {
+    greeting: <Greeting key="greeting" guestName={guestName} seats={seats} />,
+    song: <OurSong key="song" screen={screen} />,
+    story: <Story key="story" />,
+    countdown: <Countdown key="countdown" />,
+    details: <Details key="details" />,
+    gallery: <Gallery key="gallery" />,
+    location: <Location key="location" />,
+    rsvp: <Rsvp key="rsvp" guestSlug={slug} guestName={guestName} seats={seats} />,
+    guestbook: <Guestbook key="guestbook" guestName={guestName} />,
+    gift: <GiftAndShare key="gift" />,
+    closing: <Closing key="closing" />,
+  };
+  const shown = sectionsToShow(content);
+  // A YouTube song needs its player on the page, so hiding that section silences it.
+  const hasMusic = music && (music.kind === "file" || shown.includes("song"));
+
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={appearance.motion === "reduced" ? "always" : "user"}>
       <AnimatePresence>
         {!opened && <Opening key="opening" guestName={guestName} onOpen={play} onOpened={finishOpening} />}
       </AnimatePresence>
       {opened && <Navigation />}
       <main ref={main} tabIndex={-1} inert={!opened} className="outline-none">
         <Hero opened={opened} />
-        <Greeting guestName={guestName} seats={seats} />
-        {wedding.music.kind === "youtube" && <OurSong screen={screen} />}
-        <Story />
-        <Countdown />
-        <Details />
-        <Gallery />
-        <Location />
-        <Rsvp guestSlug={addressee?.slug ?? null} guestName={guestName} seats={seats} />
-        <Guestbook guestName={guestName} />
-        <GiftAndShare />
-        <Closing />
+        {shown.map((key) => sections[key])}
       </main>
-      {opened && <MusicButton playing={playing} play={play} pause={pause} />}
+      {opened && hasMusic && <MusicButton title={music.title} playing={playing} play={play} pause={pause} />}
     </MotionConfig>
   );
 }
