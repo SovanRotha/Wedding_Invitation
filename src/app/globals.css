@@ -128,6 +128,16 @@ dialog {
   &::backdrop { background: transparent; }
 }
 
+/* A pleated curtain without WebGL. */
+@utility curtain-panel {
+  background:
+    linear-gradient(transparent 55%, rgb(0 0 0 / 0.35)),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.5) 0, transparent 14px, rgb(255 240 210 / 0.16) 24px, transparent 34px, rgb(0 0 0 / 0.5) 48px),
+    var(--color-bronze);
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.5);
+  transition: transform 2.4s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
 @keyframes petal {
   0% { transform: translate3d(0, -12vh, 0) rotate(0); opacity: 0; }
   12% { opacity: 0.8; }
@@ -157,8 +167,10 @@ dialog {
   &:lang(km) { font-family: var(--font-script); font-weight: 400; font-size: clamp(1.375rem, 5.4vw, 2.5rem); line-height: 2; }
 }
 
-/* Small phones: keep the envelope and its button on one screen. */
+/* Small phones: keep the opening and its button on one screen. */
 @custom-variant short (@media (max-height: 700px));
+/* Phones held sideways. */
+@custom-variant squat (@media (max-height: 480px));
 
 /* Khmer size adjustments, kept beside each other so the scale stays coherent. */
 @utility lang-hero {

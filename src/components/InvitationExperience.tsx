@@ -11,6 +11,7 @@ import { sectionsToShow } from "@/site/sections";
 import { Navigation } from "./Navigation";
 import { Closing } from "./sections/Closing";
 import { Countdown } from "./sections/Countdown";
+import { CurtainOpening } from "./sections/CurtainOpening";
 import { Details } from "./sections/Details";
 import { Gallery } from "./sections/Gallery";
 import { GiftAndShare } from "./sections/GiftAndShare";
@@ -18,7 +19,7 @@ import { Greeting } from "./sections/Greeting";
 import { Guestbook } from "./sections/Guestbook";
 import { Hero } from "./sections/Hero";
 import { Location } from "./sections/Location";
-import { Opening } from "./sections/Opening";
+import { EnvelopeOpening } from "./sections/EnvelopeOpening";
 import { OurSong } from "./sections/OurSong";
 import { Rsvp } from "./sections/Rsvp";
 import { Story } from "./sections/Story";
@@ -50,7 +51,8 @@ export function InvitationExperience({ addressee }: { addressee: Addressee | nul
   const { t } = useLanguage();
   const { content, preview } = useSite();
   const { music, appearance } = content;
-  const [opened, setOpened] = useState(!appearance.envelope);
+  const [opened, setOpened] = useState(appearance.opening === "none");
+  const [revealed, setRevealed] = useState(opened);
   const { playing, play, pause, screen } = useMusic(music);
   const main = useRef<HTMLElement>(null);
   const guestName = addressee && t(addressee.name);
@@ -66,7 +68,12 @@ export function InvitationExperience({ addressee }: { addressee: Addressee | nul
     };
   }, [opened]);
 
-  const finishOpening = useCallback(() => setOpened(true), []);
+  const reveal = useCallback(() => setRevealed(true), []);
+  const finishOpening = useCallback(() => {
+    setRevealed(true);
+    setOpened(true);
+  }, []);
+  const Opening = appearance.opening === "envelope" ? EnvelopeOpening : CurtainOpening;
 
   const sections: Record<SectionKey, ReactNode> = {
     greeting: <Greeting key="greeting" guestName={guestName} seats={seats} />,
@@ -88,11 +95,11 @@ export function InvitationExperience({ addressee }: { addressee: Addressee | nul
   return (
     <MotionConfig reducedMotion={appearance.motion === "reduced" ? "always" : "user"}>
       <AnimatePresence>
-        {!opened && <Opening key="opening" guestName={guestName} onOpen={play} onOpened={finishOpening} />}
+        {!opened && <Opening key="opening" guestName={guestName} onOpen={play} onReveal={reveal} onOpened={finishOpening} />}
       </AnimatePresence>
       {opened && <Navigation />}
       <main ref={main} tabIndex={-1} inert={!opened} className="outline-none">
-        <Hero opened={opened} />
+        <Hero opened={revealed} />
         {shown.map((key) => sections[key])}
       </main>
       {opened && hasMusic && <MusicButton title={music.title} playing={playing} play={play} pause={pause} />}

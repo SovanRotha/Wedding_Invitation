@@ -19,7 +19,7 @@ const youTubeId = (input: string) => input.trim().match(/(?:youtu\.be\/|[?&]v=|\
 export function MusicManagement() {
   return (
     <>
-      <PageHeader title="Music Management" intro="The song that begins when a guest opens the envelope. Switch on the one to play; with none on, the website is silent." />
+      <PageHeader title="Music Management" intro="The song that begins when a guest opens the invitation. Switch on the one to play; with none on, the website is silent." />
       <Collection<TrackRow, TrackDraft>
         path="/tracks"
         noun="song"

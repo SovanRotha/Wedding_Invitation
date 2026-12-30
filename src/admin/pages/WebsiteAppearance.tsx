@@ -56,7 +56,7 @@ function contrast(a: string, b: string): number {
 
 function Form({ row, templates, fonts }: { row: AppearanceRow; templates: Record<string, Preset>; fonts: Record<keyof Appearance["fonts"], string[]> }) {
   const confirm = useConfirm();
-  const { values, set, saving, dirty, submit } = useForm({ template: row.template ?? "royal", colors: row.colors, fonts: row.fonts, decor: row.decor, motion: row.motion, envelope: row.envelope, background: (row.background ?? null) as Media | null });
+  const { values, set, saving, dirty, submit } = useForm({ template: row.template ?? "royal", colors: row.colors, fonts: row.fonts, decor: row.decor, motion: row.motion, opening: row.opening, background: (row.background ?? null) as Media | null });
   const save = () =>
     submit(() => {
       const { background, ...rest } = values;
@@ -81,7 +81,7 @@ function Form({ row, templates, fonts }: { row: AppearanceRow; templates: Record
 
   return (
     <>
-      <Card title="Template" hint="Each one has its own envelope, backdrop, flowers, ornaments and opening layout. Your words and photographs stay the same.">
+      <Card title="Template" hint="Each one has its own envelope, curtain colour, backdrop, flowers, ornaments and opening layout. Your words and photographs stay the same.">
         <TemplatePicker presets={templates} value={values.template} names={names} onChoose={apply} />
       </Card>
       <div className="grid gap-x-6 lg:grid-cols-[1.25fr_1fr]">
@@ -128,9 +128,13 @@ function Form({ row, templates, fonts }: { row: AppearanceRow; templates: Record
           </div>
         </div>
       </Card>
-      <Card title="Animation">
+      <Card title="Opening and animation">
         <div className="flex flex-col gap-4">
-          <Toggle label="Open with the envelope" hint="Off, guests arrive straight at the invitation, and music waits for them to press play." checked={values.envelope} onChange={(envelope) => set({ envelope })} />
+          <Select label="Opening" hint="With no opening, guests arrive straight at the invitation, and music waits for them to press play." value={values.opening} onChange={(e) => set({ opening: e.target.value as Appearance["opening"] })}>
+            <option value="curtain">Silk curtains that draw apart</option>
+            <option value="envelope">Sealed envelope</option>
+            <option value="none">No opening</option>
+          </Select>
           <Toggle label="Full motion" hint="Off, sections fade in without moving. Guests who ask their phone for less motion always get this." checked={values.motion === "full"} onChange={(on) => set({ motion: on ? "full" : "reduced" })} />
         </div>
       </Card>

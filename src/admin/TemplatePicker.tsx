@@ -55,7 +55,7 @@ export function TemplatePicker({ presets, value, names, onChoose }: Props) {
   );
 }
 
-/** The envelope each template opens with, in the same proportions as sections/Opening.tsx. */
+/** The template’s envelope and card, in the same proportions as sections/EnvelopeOpening.tsx. */
 function Miniature({ template, preset, names }: { template: string; preset: Preset; names: [string, string] }) {
   const { art, backdrop, card, crest, ornament } = templateOf(template);
   const { colors, fonts, decor } = preset;

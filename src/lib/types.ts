@@ -83,8 +83,8 @@ export interface Appearance {
   fonts: Record<"display" | "body" | "caps" | "script", string>;
   decor: Record<"flowers" | "petals" | "pearls" | "frames", boolean>;
   motion: "full" | "reduced";
-  /** Whether the sealed envelope greets guests first. */
-  envelope: boolean;
+  /** What greets guests before the invitation. */
+  opening: "curtain" | "envelope" | "none";
   background: Photo | null;
 }
 

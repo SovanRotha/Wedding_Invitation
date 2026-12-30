@@ -14,11 +14,13 @@ import { settle, silk } from "@/lib/motion";
 
 const OPENING_MS = 1900;
 
-interface OpeningProps {
+export interface OpeningProps {
   guestName: string | null;
   /** Fires inside the click, so audio may start. */
   onOpen: () => void;
-  /** Fires once the card has been drawn from the envelope. */
+  /** Fires when the page behind comes into view, if that is before the opening ends. */
+  onReveal: () => void;
+  /** Fires once the opening has finished. */
   onOpened: () => void;
 }
 
@@ -26,7 +28,7 @@ interface OpeningProps {
  * The invitation on satin. The card slides up out of its envelope on
  * arrival; opening it lets the envelope fall away and brings the card forward.
  */
-export function Opening({ guestName, onOpen, onOpened }: OpeningProps) {
+export function EnvelopeOpening({ guestName, onOpen, onOpened }: Omit<OpeningProps, "onReveal">) {
   const { t } = useLanguage();
   const ui = useUi();
   const { art, card, crest } = useTemplate();
