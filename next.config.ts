@@ -6,7 +6,10 @@ const mediaUrl = webAddress(process.env.MEDIA_URL, process.env.API_URL ? `${apiU
 
 const config: NextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
+    // Each photograph is resized when it is first asked for. AVIF files are a little smaller but took four times
+    // as long to make, and large portraits ran out of time and were sent whole. Few sizes, so guests share them.
+    formats: ["image/webp"],
+    deviceSizes: [640, 828, 1200, 1920],
     remotePatterns: [new URL(`${mediaUrl}/images/**`)],
     // Every upload has a new address, so an optimised copy never goes stale.
     minimumCacheTTL: 2678400,
