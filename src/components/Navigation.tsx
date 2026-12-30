@@ -77,7 +77,7 @@ export function Navigation() {
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           <LanguageToggle />
           <button
             type="button"

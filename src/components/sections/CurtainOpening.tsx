@@ -64,7 +64,7 @@ export function CurtainOpening({ guestName, onOpen, onReveal, onOpened }: Openin
           </motion.div>
         </motion.div>
       </div>
-      <div className={`absolute right-3 top-3 bg-ivory/90 px-1 transition-opacity duration-500 ${opening ? "opacity-0" : ""}`}>
+      <div className={`absolute right-3 top-4 transition-opacity duration-500 ${opening ? "opacity-0" : ""}`}>
         <LanguageToggle />
       </div>
     </motion.section>

@@ -91,7 +91,7 @@ export function EnvelopeOpening({ guestName, onOpen, onOpened }: Omit<OpeningPro
         </div>
 
         <Spray corner="br" eager className="-bottom-28 -right-28 w-60 sm:-bottom-24 sm:-right-20 sm:w-80 lg:w-[26rem]" />
-        <div className={`absolute right-3 top-3 bg-ivory/85 px-1 transition-opacity duration-500 ${opening ? "opacity-0" : ""}`}>
+        <div className={`absolute right-3 top-3 transition-opacity duration-500 ${opening ? "opacity-0" : ""}`}>
           <LanguageToggle />
         </div>
       </div>
